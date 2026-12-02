@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Assign Diet Plan · DietCare</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="/doctor">DietCare · Doctor Portal</a>
+    <nav class="nav">
+        <a th:href="@{/doctor/patients/{id}(id=${patient.id})}">Cancel / Back</a>
+        <form th:action="@{/logout}" method="post" style="margin:0;"><button class="secondary" type="submit">Logout</button></form>
+    </nav>
+</header>
+<main class="wrap">
+    <h1 th:text="${editing} ? 'Edit Diet Plan' : 'Assign Diet Plan'">Assign Diet Plan</h1>
+    <p class="muted">Patient: <strong th:text="${patient.name} + ' (' + ${patient.publicId} + ')'"></strong>. Set meal timing, food, quantity and calories. Leave end date empty to default to 90 days.</p>
+
+    <div class="card" th:if="${previous != null}" style="margin-bottom:20px; background:#faf7f1;">
+        <h3>Current / Previous Diet Plan</h3>
+        <p><strong th:text="${previous.title}"></strong> · <span class="muted" th:text="${previous.startDate} + ' to ' + ${previous.endDate}"></span></p>
+    </div>
+
+    <section class="card">
+        <form th:action="@{/doctor/diets}" th:object="${form}" method="post">
+            <input type="hidden" th:field="*{patientId}">
+            <input type="hidden" th:if="${form.id != null}" name="id" th:value="${form.id}">
+
+            <div class="grid">
+                <div>
+                    <label>Plan Title / Phase Name</label>
+                    <input th:field="*{title}" placeholder="e.g. Phase 1: Weight Loss & Detox Diet" required>
+                </div>
+                <div>
+                    <label>Start Date</label>
+                    <input type="date" th:field="*{startDate}" required>
+                </div>
+                <div>
+                    <label>End Date (optional)</label>
+                    <input type="date" th:field="*{endDate}">
+                </div>
+            </div>
+
+            <h3>Breakfast</h3>
+            <div class="grid">
+                <div>
+                    <label>Timing</label>
+                    <input th:field="*{breakfastTime}" placeholder="08:00">
+                </div>
+                <div>
+                    <label>Quantity</label>
+                    <input th:field="*{breakfastQuantity}" placeholder="1 bowl">
+                </div>
+                <div>
+                    <label>Calories</label>
+                    <input type="number" th:field="*{breakfastCalories}" placeholder="350">
+                </div>
+            </div>
+            <div>
+                <label>Food / Items</label>
+                <textarea th:field="*{breakfast}" placeholder="Oats porridge, almonds, boiled egg" required></textarea>
+            </div>
+
+            <h3>Lunch</h3>
+            <div class="grid">
+                <div>
+                    <label>Timing</label>
+                    <input th:field="*{lunchTime}" placeholder="13:00">
+                </div>
+                <div>
+                    <label>Quantity</label>
+                    <input th:field="*{lunchQuantity}" placeholder="2 rotis + dal">
+                </div>
+                <div>
+                    <label>Calories</label>
+                    <input type="number" th:field="*{lunchCalories}" placeholder="500">
+                </div>
+            </div>
+            <div>
+                <label>Food / Items</label>
+                <textarea th:field="*{lunch}" required></textarea>
+            </div>
+
+            <h3>Snacks</h3>
+            <div class="grid">
+                <div>
+                    <label>Timing</label>
+                    <input th:field="*{snackTime}" placeholder="17:00">
+                </div>
+                <div>
+                    <label>Quantity</label>
+                    <input th:field="*{snackQuantity}" placeholder="1 handful">
+                </div>
+                <div>
+                    <label>Calories</label>
+                    <input type="number" th:field="*{snackCalories}" placeholder="120">
+                </div>
+            </div>
+            <div>
+                <label>Food / Items</label>
+                <textarea th:field="*{snacks}"></textarea>
+            </div>
+
+            <h3>Dinner</h3>
+            <div class="grid">
+                <div>
+                    <label>Timing</label>
+                    <input th:field="*{dinnerTime}" placeholder="20:00">
+                </div>
+                <div>
+                    <label>Quantity</label>
+                    <input th:field="*{dinnerQuantity}" placeholder="1 serving">
+                </div>
+                <div>
+                    <label>Calories</label>
+                    <input type="number" th:field="*{dinnerCalories}" placeholder="400">
+                </div>
+            </div>
+            <div>
+                <label>Food / Items</label>
+                <textarea th:field="*{dinner}" required></textarea>
+            </div>
+
+            <div class="grid">
+                <div>
+                    <label>Daily Water Intake Target (Litres/day)</label>
+                    <input type="number" step="0.5" th:field="*{waterTargetLitres}" placeholder="e.g. 3.0">
+                </div>
+                <div>
+                    <label>Target Daily Calories (Optional)</label>
+                    <input type="number" th:field="*{dailyCalories}" placeholder="e.g. 1600">
+                </div>
+            </div>
+
+            <div>
+                <label>Foods to Avoid</label>
+                <textarea th:field="*{foodsToAvoid}"></textarea>
+            </div>
+
+            <div>
+                <label>Dietary Restrictions / Additional Instructions</label>
+                <textarea th:field="*{restrictions}"></textarea>
+            </div>
+
+            <div>
+                <label>Notes for Patient</label>
+                <textarea th:field="*{notes}"></textarea>
+            </div>
+
+            <div class="actions">
+                <button type="submit" th:text="${editing} ? 'Save Diet Plan Changes' : 'Assign Diet Plan'">Save</button>
+            </div>
+        </form>
+    </section>
+</main>
+</body>
+</html>

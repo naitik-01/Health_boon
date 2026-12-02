@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Register · DietCare</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="/">DietCare</a>
+    <nav class="nav"><a href="/login">Login</a></nav>
+</header>
+<main class="wrap">
+    <section class="card" style="max-width:560px;margin:0 auto;">
+        <h2>Register</h2>
+        <p class="muted">Doctors register with ID, name, and contact number. Patients register with ID, name, and their doctor's ID.</p>
+        <div class="flash err" th:if="${error}" th:text="${error}"></div>
+        <form th:action="@{/register}" th:object="${form}" method="post">
+            <div>
+                <label>I am a</label>
+                <select th:field="*{role}" required>
+                    <option value="">Select</option>
+                    <option value="DOCTOR">Doctor</option>
+                    <option value="PATIENT">Patient</option>
+                </select>
+            </div>
+            <div>
+                <label>ID</label>
+                <input th:field="*{publicId}" required placeholder="DOC1022 or PAT3001">
+            </div>
+            <div>
+                <label>Name</label>
+                <input th:field="*{name}" required>
+            </div>
+            <div>
+                <label>Contact number (doctors)</label>
+                <input th:field="*{contactNumber}" placeholder="10-digit number">
+            </div>
+            <div>
+                <label>Doctor ID (patients)</label>
+                <input th:field="*{doctorPublicId}" placeholder="DOC1001">
+            </div>
+            <div>
+                <label>Password</label>
+                <input th:field="*{password}" type="password" required minlength="6">
+            </div>
+            <button type="submit">Create account</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>

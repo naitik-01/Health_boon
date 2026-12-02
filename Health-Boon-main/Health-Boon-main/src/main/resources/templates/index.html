@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>DietCare</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="/">DietCare</a>
+    <nav class="nav">
+        <a href="/login" sec:authorize="isAnonymous()">Login</a>
+        <a href="/register" sec:authorize="isAnonymous()">Register</a>
+        <a href="/doctor" sec:authorize="hasRole('DOCTOR')">Doctor dashboard</a>
+        <a href="/patient" sec:authorize="hasRole('PATIENT')">My diet</a>
+        <form th:action="@{/logout}" method="post" sec:authorize="isAuthenticated()" style="margin:0;">
+            <button class="secondary" type="submit">Logout</button>
+        </form>
+    </nav>
+</header>
+<main class="wrap">
+    <section class="hero">
+        <p class="muted">For doctors and patients</p>
+        <h1>A 3-month diet the patient can actually follow</h1>
+        <p>Doctors assign a 90-day diet, compare it with the previous plan, and see whether the patient is following it day by day. Patients get one clear plan instead of a long confusing list.</p>
+        <div class="actions">
+            <a class="btn" href="/register">Create account</a>
+            <a class="btn secondary" href="/login">Login</a>
+        </div>
+    </section>
+    <div class="grid" style="margin-top:24px;">
+        <article class="card">
+            <h3>Doctor dashboard</h3>
+            <p class="muted">See each patient, the current 3-month diet, and a follow status: following well, partial, or not following.</p>
+        </article>
+        <article class="card">
+            <h3>Diet comparison</h3>
+            <p class="muted">When a new diet is assigned, the site shows what changed from the previous breakfast, lunch, dinner, snacks, and restrictions.</p>
+        </article>
+        <article class="card">
+            <h3>Patient check-in</h3>
+            <p class="muted">Patients mark each day as followed or not followed, so the doctor does not have to guess.</p>
+        </article>
+    </div>
+</main>
+</body>
+</html>

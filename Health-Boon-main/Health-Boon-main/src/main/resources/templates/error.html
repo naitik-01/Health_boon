@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Error · DietCare</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header class="topbar"><a class="brand" href="/">DietCare</a></header>
+<main class="wrap">
+    <section class="card">
+        <h2>Something went wrong</h2>
+        <p th:text="${message} ?: (${error} ?: 'Please go back and try again.')"></p>
+        <p class="muted" th:if="${exception}" th:text="${exception}"></p>
+        <a class="btn secondary" href="/">Home</a>
+    </section>
+</main>
+</body>
+</html>

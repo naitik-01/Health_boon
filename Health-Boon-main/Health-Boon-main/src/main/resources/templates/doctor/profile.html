@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Doctor Profile · DietCare</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="/doctor">DietCare · Doctor Portal</a>
+    <nav class="nav">
+        <a href="/doctor">Dashboard</a>
+        <form th:action="@{/logout}" method="post" style="margin:0;"><button class="secondary" type="submit">Logout</button></form>
+    </nav>
+</header>
+<main class="wrap">
+    <div class="flash ok" th:if="${message}" th:text="${message}"></div>
+    <div class="flash err" th:if="${error}" th:text="${error}"></div>
+
+    <h1>Doctor Profile & Qualifications</h1>
+    <p class="muted">Manage your professional information, degrees, certifications, and clinic details visible to your patients.</p>
+
+    <div class="grid" style="grid-template-columns: 300px 1fr; align-items: start;">
+        <!-- Left: Profile Display Card -->
+        <article class="card" style="text-align: center;">
+            <img th:if="${profile.profilePicturePath != null}" th:src="${profile.profilePicturePath}" class="avatar-large" alt="Doctor Photo">
+            <div th:if="${profile.profilePicturePath == null}" style="width:100px; height:100px; border-radius:50%; background:#ece6db; display:inline-flex; align-items:center; justify-content:center; font-size:2rem; font-weight:700; color:var(--teal);">
+                <span th:text="${#strings.substring(doctor.name, 0, 1)}">D</span>
+            </div>
+
+            <h2 style="margin:16px 0 4px;" th:text="${doctor.name}">Dr. Name</h2>
+            <p class="muted" th:text="${profile.specialization != null ? profile.specialization : 'Medical Practitioner'}"></p>
+
+            <hr style="border:0; border-top:1px solid var(--line); margin:16px 0;">
+
+            <div style="text-align:left; font-size:0.9rem; display:grid; gap:8px;">
+                <div><strong>Doctor ID:</strong> <span th:text="${doctor.publicId}"></span></div>
+                <div><strong>Contact:</strong> <span th:text="${doctor.contactNumber}"></span></div>
+                <div th:if="${profile.experienceYears != null}"><strong>Experience:</strong> <span th:text="${profile.experienceYears} + ' years'"></span></div>
+                <div th:if="${profile.clinicInfo != null}"><strong>Clinic:</strong> <span th:text="${profile.clinicInfo}"></span></div>
+                <div th:if="${profile.degrees != null}"><strong>Degrees:</strong> <span th:text="${profile.degrees}"></span></div>
+                <div th:if="${profile.qualifications != null}"><strong>Qualifications:</strong> <span th:text="${profile.qualifications}"></span></div>
+                <div th:if="${profile.certifications != null}"><strong>Certifications:</strong> <span th:text="${profile.certifications}"></span></div>
+                <div th:if="${profile.about != null}"><strong>About:</strong> <span th:text="${profile.about}"></span></div>
+            </div>
+
+            <div th:if="${profile.certificatePaths != null}" style="margin-top:16px; text-align:left;">
+                <strong style="font-size:0.9rem;">Uploaded Documents:</strong>
+                <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;">
+                    <a th:each="certPath, iterStat : ${#strings.arraySplit(profile.certificatePaths, '|')}"
+                       th:href="${certPath}" target="_blank" class="badge good" th:text="'Certificate #' + ${iterStat.index + 1}"></a>
+                </div>
+            </div>
+        </article>
+
+        <!-- Right: Edit Form -->
+        <article class="card">
+            <h2>Edit Professional Profile</h2>
+            <form th:action="@{/doctor/profile}" th:object="${form}" method="post" enctype="multipart/form-data">
+                <div>
+                    <label>Full Name</label>
+                    <input th:field="*{name}" required>
+                </div>
+                <div>
+                    <label>Contact Phone Number</label>
+                    <input th:field="*{contactNumber}" required>
+                </div>
+                <div>
+                    <label>Specialization</label>
+                    <input th:field="*{specialization}" placeholder="e.g. Clinical Nutrition, Metabolic Health, Bariatrics">
+                </div>
+                <div>
+                    <label>Years of Experience</label>
+                    <input type="number" th:field="*{experienceYears}" placeholder="e.g. 10">
+                </div>
+                <div>
+                    <label>Clinic / Hospital Information</label>
+                    <input th:field="*{clinicInfo}" placeholder="e.g. City Health Clinic, Room 204, New Delhi">
+                </div>
+                <div>
+                    <label>About / Bio</label>
+                    <textarea th:field="*{about}" placeholder="Brief professional description..."></textarea>
+                </div>
+                <div>
+                    <label>Degrees (Separated by commas)</label>
+                    <input th:field="*{degrees}" placeholder="e.g. MBBS, M.Sc. Clinical Nutrition, RD">
+                </div>
+                <div>
+                    <label>Certifications</label>
+                    <input th:field="*{certifications}" placeholder="e.g. Certified Diabetes Educator (CDE), Sports Nutritionist">
+                </div>
+                <div>
+                    <label>Professional Qualifications</label>
+                    <input th:field="*{qualifications}" placeholder="e.g. Registered Dietitian, Clinical Nutrition Consultant">
+                </div>
+                <div>
+                    <label>Upload Profile Picture (JPG/PNG)</label>
+                    <input type="file" th:field="*{profilePicture}" accept="image/*">
+                </div>
+                <div>
+                    <label>Upload Degrees & Certificate Documents (Images/PDFs)</label>
+                    <input type="file" th:field="*{certificateFiles}" multiple accept="image/*,.pdf">
+                    <span class="muted" style="font-size:0.8rem;">You can select multiple files at once.</span>
+                </div>
+                <button type="submit" style="margin-top:12px;">Save Profile Updates</button>
+            </form>
+        </article>
+    </div>
+</main>
+</body>
+</html>

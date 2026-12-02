@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Complete Diet Plan Details · DietCare</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="/patient">DietCare · Patient Portal</a>
+    <nav class="nav">
+        <a href="/patient" class="btn secondary">Back to Dashboard</a>
+        <form th:action="@{/logout}" method="post" style="margin:0;"><button class="secondary" type="submit">Logout</button></form>
+    </nav>
+</header>
+<main class="wrap">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:24px;">
+        <div>
+            <h1 style="margin:0;">My Complete Diet Plan Guide</h1>
+            <p class="muted" style="margin:4px 0 0;" th:if="${current != null}">
+                Plan Title: <strong th:text="${current.title}"></strong>
+                · Active Period: <strong th:text="${current.startDate} + ' to ' + ${current.endDate}"></strong>
+            </p>
+        </div>
+        <a class="btn secondary" href="/patient">← Back to Today's Dashboard</a>
+    </div>
+
+    <div class="card" th:if="${current == null}">
+        <h2>No Active Diet Plan</h2>
+        <p class="muted">No diet plan is currently assigned. Please contact your doctor.</p>
+    </div>
+
+    <div style="display:grid; gap:20px;" th:if="${current != null}">
+        <!-- Assigned Doctor Info -->
+        <article class="card" th:if="${patient.doctor != null}" style="background:#faf7f1;">
+            <div style="display:flex; align-items:center; gap:16px;">
+                <img th:if="${doctorProfile != null && doctorProfile.profilePicturePath != null}" th:src="${doctorProfile.profilePicturePath}" class="avatar" alt="Doctor Photo">
+                <div>
+                    <h3 style="margin:0;" th:text="${patient.doctor.name}">Dr. Name</h3>
+                    <p class="muted" style="margin:2px 0 0;" th:text="${doctorProfile != null && doctorProfile.specialization != null ? doctorProfile.specialization : 'Assigned Dietitian'}"></p>
+                    <p style="margin:4px 0 0; font-size:0.85rem;" th:if="${doctorProfile != null && doctorProfile.clinicInfo != null}">
+                        🏥 <span th:text="${doctorProfile.clinicInfo}"></span>
+                    </p>
+                </div>
+            </div>
+            <div style="margin-top:12px; font-size:0.85rem; color:var(--muted);" th:if="${doctorProfile != null && doctorProfile.degrees != null}">
+                <strong>Qualifications & Degrees:</strong> <span th:text="${doctorProfile.degrees}"></span>
+                <span th:if="${doctorProfile.certifications != null}"> · <span th:text="${doctorProfile.certifications}"></span></span>
+            </div>
+        </article>
+
+        <!-- Meals Detailed Breakdown -->
+        <article class="card">
+            <h2>Meal-by-Meal Schedule &amp; Food Items</h2>
+
+            <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:16px; margin-top:16px;">
+                <div th:each="meal : ${mealSlots}" th:if="${meal.food != null}"
+                     style="background:white; border:1px solid var(--line); border-radius:16px; padding:18px; border-top:4px solid var(--teal);">
+                    <h3 style="margin:0 0 8px; color:var(--teal-dark);" th:text="${meal.name}">Meal</h3>
+                    <p class="muted" style="font-size:0.85rem; margin:0 0 8px;">
+                        Timing: <span th:text="${meal.time != null ? meal.time : 'As advised'}"></span>
+                    </p>
+                    <p class="muted" style="font-size:0.85rem; margin:0 0 12px;">
+                        Quantity: <span th:text="${meal.quantity != null ? meal.quantity : 'As prescribed'}"></span>
+                        · Calories: <span th:text="${meal.calories != null ? meal.calories + ' kcal' : '—'}"></span>
+                    </p>
+                    <div style="white-space:pre-line;" th:text="${meal.food}"></div>
+                </div>
+            </div>
+        </article>
+
+        <!-- Hydration & Avoidance Guidelines -->
+        <div class="grid" style="grid-template-columns: 1fr 1fr;">
+            <article class="card" style="border:1px solid #b7e1cd; background:#f4fbf7;">
+                <h3 style="color:var(--good); margin:0 0 8px;">💧 Water Intake Recommendation</h3>
+                <div style="font-size:2rem; font-weight:800; color:var(--good);" th:text="${current.waterTargetLitres != null ? current.waterTargetLitres + ' Litres / day' : 'Not specified'}">3.0 Litres / day</div>
+                <p class="muted" style="margin:8px 0 0; font-size:0.9rem;">Drink water regularly throughout the day. Keep a water bottle handy and log your intake daily.</p>
+            </article>
+
+            <article class="card" style="border:1px solid #f4c7c3; background:#fff7f7;">
+                <h3 style="color:var(--bad); margin:0 0 8px;">🚫 Foods to Avoid & Restrictions</h3>
+                <div style="font-weight:600; color:var(--bad);" th:text="${current.foodsToAvoid != null ? current.foodsToAvoid : (current.restrictions != null ? current.restrictions : 'None specified.')}"></div>
+                <div style="margin-top:8px; font-size:0.85rem;" th:if="${current.restrictions != null}">
+                    <strong>General Restrictions:</strong> <span th:text="${current.restrictions}"></span>
+                </div>
+            </article>
+        </div>
+
+        <!-- Doctor's Notes -->
+        <article class="card" th:if="${current.notes != null}">
+            <h3>👨‍⚕️ Doctor's Special Instructions</h3>
+            <div style="background:#faf7f1; padding:16px; border-radius:12px; font-size:1rem; line-height:1.6;" th:text="${current.notes}"></div>
+        </article>
+    </div>
+</main>
+</body>
+</html>

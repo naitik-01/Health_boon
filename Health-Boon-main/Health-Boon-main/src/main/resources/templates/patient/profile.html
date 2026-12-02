@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My Health Profile · DietCare</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="/patient">DietCare · Patient Portal</a>
+    <nav class="nav">
+        <a href="/patient">Dashboard</a>
+        <form th:action="@{/logout}" method="post" style="margin:0;"><button class="secondary" type="submit">Logout</button></form>
+    </nav>
+</header>
+<main class="wrap">
+    <div class="flash ok" th:if="${message}" th:text="${message}"></div>
+    <div class="flash err" th:if="${error}" th:text="${error}"></div>
+
+    <h1>My Health & Body Metrics Profile</h1>
+    <p class="muted">Update your age, weight goals, height, and health conditions visible to your assigned doctor.</p>
+
+    <div class="grid" style="grid-template-columns: 300px 1fr; align-items: start;">
+        <!-- Left: Summary Card -->
+        <article class="card" style="text-align: center;">
+            <img th:if="${profile.profilePicturePath != null}" th:src="${profile.profilePicturePath}" class="avatar-large" alt="Patient Photo">
+            <div th:if="${profile.profilePicturePath == null}" style="width:100px; height:100px; border-radius:50%; background:#ece6db; display:inline-flex; align-items:center; justify-content:center; font-size:2rem; font-weight:700; color:var(--teal);">
+                <span th:text="${#strings.substring(patient.name, 0, 1)}">P</span>
+            </div>
+
+            <h2 style="margin:16px 0 4px;" th:text="${patient.name}">Patient Name</h2>
+            <p class="muted">Patient ID: <strong th:text="${patient.publicId}"></strong></p>
+
+            <hr style="border:0; border-top:1px solid var(--line); margin:16px 0;">
+
+            <div style="text-align:left; font-size:0.9rem; display:grid; gap:8px;">
+                <div th:if="${profile.age != null}"><strong>Age:</strong> <span th:text="${profile.age} + ' years'"></span></div>
+                <div th:if="${profile.gender != null}"><strong>Gender:</strong> <span th:text="${profile.gender}"></span></div>
+                <div th:if="${profile.heightCm != null}"><strong>Height:</strong> <span th:text="${profile.heightCm} + ' cm'"></span></div>
+                <div th:if="${profile.currentWeightKg != null}"><strong>Current Weight:</strong> <span th:text="${profile.currentWeightKg} + ' kg'"></span></div>
+                <div th:if="${profile.goalWeightKg != null}"><strong>Goal Weight:</strong> <span th:text="${profile.goalWeightKg} + ' kg'"></span></div>
+                <div th:if="${profile.healthGoals != null}"><strong>Health Goals:</strong> <span th:text="${profile.healthGoals}"></span></div>
+                <div th:if="${profile.medicalConditions != null}"><strong>Medical Conditions:</strong> <span th:text="${profile.medicalConditions}"></span></div>
+                <div th:if="${patient.doctor != null}"><strong>Assigned Doctor:</strong> <span th:text="${patient.doctor.name}"></span></div>
+                <div th:if="${current != null}"><strong>Current Diet Plan:</strong> <span th:text="${current.title}"></span></div>
+                <div th:if="${current != null}"><strong>Diet Start Date:</strong> <span th:text="${current.startDate}"></span></div>
+            </div>
+        </article>
+
+        <!-- Right: Edit Form -->
+        <article class="card">
+            <h2>Edit Health Details</h2>
+            <form th:action="@{/patient/profile}" th:object="${form}" method="post" enctype="multipart/form-data">
+                <div>
+                    <label>Full Name</label>
+                    <input th:field="*{name}" required>
+                </div>
+
+                <div class="grid">
+                    <div>
+                        <label>Age (years)</label>
+                        <input type="number" th:field="*{age}" placeholder="e.g. 28">
+                    </div>
+                    <div>
+                        <label>Gender</label>
+                        <select th:field="*{gender}">
+                            <option value="">Select Gender</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid">
+                    <div>
+                        <label>Height (cm)</label>
+                        <input type="number" step="0.5" th:field="*{heightCm}" placeholder="e.g. 175.0">
+                    </div>
+                    <div>
+                        <label>Current Weight (kg)</label>
+                        <input type="number" step="0.1" th:field="*{currentWeightKg}" placeholder="e.g. 72.0">
+                    </div>
+                    <div>
+                        <label>Target Goal Weight (kg)</label>
+                        <input type="number" step="0.1" th:field="*{goalWeightKg}" placeholder="e.g. 68.0">
+                    </div>
+                </div>
+
+                <div>
+                    <label>Health & Fitness Goals</label>
+                    <textarea th:field="*{healthGoals}" placeholder="e.g. Weight loss, muscle building, stamina improvement..."></textarea>
+                </div>
+
+                <div>
+                    <label>Medical Conditions / Food Allergies</label>
+                    <textarea th:field="*{medicalConditions}" placeholder="e.g. Hypertension, PCOS, Lactose intolerance..."></textarea>
+                </div>
+
+                <div>
+                    <label>Upload Profile Picture (JPG/PNG)</label>
+                    <input type="file" th:field="*{profilePicture}" accept="image/*">
+                </div>
+
+                <button type="submit" style="margin-top:12px;">Save Health Profile</button>
+            </form>
+        </article>
+    </div>
+</main>
+</body>
+</html>

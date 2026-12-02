@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Patient Dashboard · DietCare</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="/patient">DietCare · Patient Portal</a>
+    <nav class="nav">
+        <a href="/patient/diet-info" class="btn secondary" style="padding:6px 14px; font-size:0.85rem;">📋 Full Diet Plan Info</a>
+        <a href="/patient/profile" style="display:flex; align-items:center; gap:8px;">
+            <img th:if="${patientProfile.profilePicturePath != null}" th:src="${patientProfile.profilePicturePath}" class="avatar" style="width:36px; height:36px;" alt="Patient Photo">
+            <span th:text="${patient.name}">Patient</span>
+        </a>
+        <a class="btn secondary" href="/patient/profile">My Profile</a>
+        <form th:action="@{/logout}" method="post" style="margin:0;"><button class="secondary" type="submit">Logout</button></form>
+    </nav>
+</header>
+<main class="wrap">
+    <div class="flash ok" th:if="${message}" th:text="${message}"></div>
+    <div class="flash err" th:if="${error}" th:text="${error}"></div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; margin-bottom:24px;">
+        <div>
+            <h1 style="margin:0;">Welcome, <span th:text="${patient.name}">Rahul</span>! 👋</h1>
+            <p class="muted" style="margin:4px 0 0;">
+                Patient ID: <strong th:text="${patient.publicId}"></strong>
+                · Assigned Doctor: <strong th:text="${patient.doctor != null ? patient.doctor.name : 'Not Linked'}"></strong>
+            </p>
+        </div>
+        <div class="actions">
+            <a class="btn secondary" href="/patient/diet-info">Detailed Diet Guide</a>
+            <a class="btn secondary" href="/patient/profile">Update Health Metrics</a>
+        </div>
+    </div>
+
+    <!-- Case when no diet is assigned -->
+    <div class="card" th:if="${current == null}" style="margin-bottom:20px;">
+        <h2>No Diet Plan Assigned Yet</h2>
+        <p class="muted">Your doctor has not assigned a 3-month diet plan yet. Once assigned, your daily meals, water targets, and tracking options will appear here.</p>
+    </div>
+
+    <div class="grid" style="grid-template-columns: 1fr 1fr; align-items: start; margin-bottom:24px;" th:if="${current != null}">
+        <!-- Today's Diet Overview Card -->
+        <article class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h2 style="margin:0;">What do I eat today?</h2>
+                <a href="/patient/diet-info" style="font-size:0.85rem;">View Full Plan →</a>
+            </div>
+            
+            <p class="muted"
+   style="margin:4px 0 16px;"
+   th:text="${current.title + ' (' + current.startDate + ' to ' + current.endDate + ')'}">
+</p>
+
+            <div style="display:grid; gap:12px;">
+                <div th:each="meal : ${mealSlots}" class="meal-card" th:if="${meal.food != null}">
+                    <strong th:text="${meal.name}">Meal</strong>
+                    <div class="muted" style="font-size:0.85rem; margin:4px 0 8px;">
+                        Timing: <span th:text="${meal.time != null ? meal.time : 'As advised'}"></span>
+                        · Quantity: <span th:text="${meal.quantity != null ? meal.quantity : 'As prescribed'}"></span>
+                        · Calories: <span th:text="${meal.calories != null ? meal.calories + ' kcal' : '—'}"></span>
+                    </div>
+                    <div th:text="${meal.food}"></div>
+                </div>
+            </div>
+
+            <div style="margin-top:16px; font-size:0.9rem;" th:if="${current.waterTargetLitres != null}">
+                <strong>💧 Daily Water Intake Goal:</strong> <span th:text="${current.waterTargetLitres} + ' Litres'"></span>
+            </div>
+            <div style="margin-top:8px; font-size:0.9rem;" th:if="${current.foodsToAvoid != null}">
+                <strong>🚫 Foods to avoid:</strong> <span style="color:var(--bad);" th:text="${current.foodsToAvoid}"></span>
+            </div>
+            <div style="margin-top:8px; font-size:0.9rem;" th:if="${current.notes != null}">
+                <strong>Doctor instructions:</strong> <span th:text="${current.notes}"></span>
+            </div>
+            <div style="margin-top:8px; font-size:0.9rem;" th:if="${current.restrictions != null}">
+                <strong>Notes:</strong> <span th:text="${current.restrictions}"></span>
+            </div>
+        </article>
+
+        <!-- Today's Tracking YES/NO Action Card -->
+        <article class="card" style="border:2px solid var(--teal);">
+            <h2>Did you follow today's diet?</h2>
+            <p class="muted">Record your response for today so your doctor can track your progress.</p>
+
+            <div th:if="${todayLog != null}" class="flash ok" style="margin-bottom:16px;">
+                <strong>Today's Update Submitted!</strong><br>
+                Status: <strong th:text="${todayLog.followed ? 'YES (Followed)' : 'NO (Missed)'}"></strong>
+                <span th:if="${todayLog.comment != null}"> - "<span th:text="${todayLog.comment}"></span>"</span>
+                <span class="muted" style="display:block; font-size:0.8rem; margin-top:4px;">You can update your response again anytime today below.</span>
+            </div>
+
+            <form th:action="@{/patient/log}" method="post">
+                <label>Optional comment for your doctor</label>
+                <textarea name="comment" placeholder="What did you follow? What could you not follow? Why? Any difficulty? Any additional note?"></textarea>
+
+                <div class="grid" style="grid-template-columns: 1fr 1fr; gap:12px;">
+                    <div>
+                        <label>Today's Weight (kg)</label>
+                        <input type="number" step="0.1" name="weight" th:value="${patientProfile.currentWeightKg}" placeholder="e.g. 72.0">
+                    </div>
+                    <div>
+                        <label>Water Drank (Litres)</label>
+                        <input type="number" step="0.5" name="waterIntake" th:value="${current.waterTargetLitres}" placeholder="e.g. 3.0">
+                    </div>
+                </div>
+
+                <div class="yesno-grid">
+                    <button class="yesno-btn yes" type="submit" name="followed" value="true">
+                        <span>✓ YES</span>
+                        <span style="font-size:0.8rem; font-weight:normal;">I followed today's diet</span>
+                    </button>
+
+                    <button class="yesno-btn no" type="submit" name="followed" value="false">
+                        <span>✗ NO</span>
+                        <span style="font-size:0.8rem; font-weight:normal;">I could not follow today</span>
+                    </button>
+                </div>
+            </form>
+        </article>
+    </div>
+
+    <!-- Progress & Metrics Summary -->
+    <div class="grid" style="margin-bottom:24px;" th:if="${current != null}">
+        <article class="card">
+            <h3>Diet Adherence Progress</h3>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="badge" th:classappend="${summary.overallAdherencePercent >= 80} ? 'good' : (${summary.overallAdherencePercent >= 50} ? 'warn' : 'bad')"
+                      th:text="${summary.overallAdherencePercent >= 80 ? 'Following well' : (summary.overallAdherencePercent >= 50 ? 'Partially following' : (summary.totalTrackedDays == 0 ? 'Not started' : 'Not following'))}"></span>
+                <span style="font-size:1.8rem; font-weight:800; color:var(--teal-dark);" th:text="${summary.overallAdherencePercent + '%'}">84%</span>
+            </div>
+            <div class="progress" style="margin:12px 0;"><span th:style="'width:' + ${summary.overallAdherencePercent} + '%'"></span></div>
+            <p class="muted" style="margin:0;" th:text="'Followed ' + ${summary.totalFollowedDays} + ' of ' + ${summary.totalTrackedDays} + ' tracked days (' + ${summary.totalMissedDays} + ' missed).'"></p>
+        </article>
+
+        <article class="card">
+            <h3>Weight &amp; Health Metrics</h3>
+            <div class="grid" style="grid-template-columns: 1fr 1fr;">
+                <div>
+                    <span class="muted" style="font-size:0.85rem;">Current Weight</span>
+                    <div style="font-size:1.8rem; font-weight:800;" th:text="${summary.currentWeightKg != null ? summary.currentWeightKg + ' kg' : 'N/A'}">72 kg</div>
+                </div>
+                <div>
+                    <span class="muted" style="font-size:0.85rem;">Target Goal</span>
+                    <div style="font-size:1.8rem; font-weight:800; color:var(--good);" th:text="${summary.goalWeightKg != null ? summary.goalWeightKg + ' kg' : 'N/A'}">68 kg</div>
+                </div>
+            </div>
+            <p class="muted" style="margin:12px 0 0;">
+                Weight change:
+                <strong th:text="${summary.weightChangeKg != null ? summary.weightChangeKg + ' kg' : 'N/A'}"></strong>
+                <span th:if="${summary.bmi != null}"> · BMI: <strong th:text="${summary.bmi}"></strong></span>
+            </p>
+        </article>
+    </div>
+
+    <!-- Monthly Adherence Breakdown -->
+    <section class="card" style="margin-bottom:24px;" th:if="${!summary.monthlyBreakdown.empty}">
+        <h3>My Monthly Progress</h3>
+        <p class="muted">Month-to-month change is shown in percentage points (pp).</p>
+        <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+            <div th:each="m : ${summary.monthlyBreakdown}" class="monthly-card">
+                <div class="month-num" th:text="${m.monthLabel}">Month 1</div>
+                <div class="adh-val" th:text="${m.adherencePercent + '%'}">70%</div>
+                <div class="muted" style="font-size:0.8rem;" th:text="${m.followedDays} + ' days followed'"></div>
+                <div th:if="${m.diffVsPrevMonth != null}" style="margin-top:6px;">
+                    <span class="diff-tag" th:classappend="${m.diffVsPrevMonth >= 0} ? 'pos' : 'neg'"
+                          th:text="${m.formatDiff(m.diffVsPrevMonth) + ' vs prev month'}"></span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Previous Daily Responses Table -->
+    <section class="card" th:if="${current != null}">
+        <h2>My Daily Follow History</h2>
+        <p class="muted" th:if="${logs.empty}">You have not recorded any daily responses yet.</p>
+
+        <div class="table-wrap" th:if="${!logs.empty}">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Diet Followed?</th>
+                    <th>My Comment / Notes</th>
+                    <th>Recorded Weight</th>
+                    <th>Updated At</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="log : ${logs}">
+                    <td><strong th:text="${log.logDate}"></strong></td>
+                    <td>
+                        <span class="badge" th:classappend="${log.followed} ? 'good' : 'bad'"
+                              th:text="${log.followed} ? 'YES (Followed)' : 'NO (Missed)'"></span>
+                    </td>
+                    <td th:text="${log.comment != null ? log.comment : '-'}"></td>
+                    <td th:text="${log.weightOnDate != null ? log.weightOnDate + ' kg' : '-'}"></td>
+                    <td class="muted" style="font-size:0.8rem;" th:text="${log.updatedAt != null ? #temporals.format(log.updatedAt, 'dd MMM HH:mm') : '-'}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <div class="grid" style="margin-top:24px; grid-template-columns: 1fr 1fr;" th:if="${summary.chartData.labels.size() > 0}">
+        <article class="card">
+            <h3>Diet Adherence Over Time</h3>
+            <canvas id="adherenceChart" height="200"></canvas>
+        </article>
+        <article class="card">
+            <h3>Weight Progress</h3>
+            <canvas id="weightChart" height="200"></canvas>
+        </article>
+    </div>
+    <article class="card" style="margin-top:20px;" th:if="${summary.chartData.monthlyLabels.size() > 0}">
+        <h3>Monthly Adherence Comparison</h3>
+        <canvas id="monthlyChart" height="140"></canvas>
+    </article>
+</main>
+<script th:inline="javascript">
+    const labels = /*[[${summary.chartData.labels}]]*/ [];
+    const adherenceData = /*[[${summary.chartData.adherencePoints}]]*/ [];
+    const weightData = /*[[${summary.chartData.weightPoints}]]*/ [];
+    const monthlyLabels = /*[[${summary.chartData.monthlyLabels}]]*/ [];
+    const monthlyAdherence = /*[[${summary.chartData.monthlyAdherence}]]*/ [];
+
+    if (labels && labels.length > 0) {
+        new Chart(document.getElementById('adherenceChart'), {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Followed (100 = YES, 0 = NO)',
+                    data: adherenceData,
+                    borderColor: '#0f6e62',
+                    backgroundColor: 'rgba(15, 110, 98, 0.1)',
+                    fill: true,
+                    tension: 0.2
+                }]
+            },
+            options: { responsive: true, scales: { y: { min: 0, max: 100 } } }
+        });
+        new Chart(document.getElementById('weightChart'), {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Recorded Weight (kg)',
+                    data: weightData,
+                    borderColor: '#c9842a',
+                    backgroundColor: 'rgba(201, 132, 42, 0.1)',
+                    fill: true,
+                    tension: 0.2
+                }]
+            },
+            options: { responsive: true }
+        });
+    }
+    if (monthlyLabels && monthlyLabels.length > 0 && document.getElementById('monthlyChart')) {
+        new Chart(document.getElementById('monthlyChart'), {
+            type: 'bar',
+            data: {
+                labels: monthlyLabels,
+                datasets: [{
+                    label: 'Monthly adherence %',
+                    data: monthlyAdherence,
+                    backgroundColor: '#0f6e62'
+                }]
+            },
+            options: { responsive: true, scales: { y: { min: 0, max: 100 } } }
+        });
+    }
+</script>
+</body>
+</html>

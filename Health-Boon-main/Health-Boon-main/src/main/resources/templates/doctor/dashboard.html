@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Doctor Dashboard · DietCare</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="/doctor">DietCare · Doctor Portal</a>
+    <nav class="nav">
+        <a href="/doctor/profile" style="display:flex; align-items:center; gap:8px;">
+            <img th:if="${doctorProfile.profilePicturePath != null}" th:src="${doctorProfile.profilePicturePath}" class="avatar" style="width:36px; height:36px;" alt="Doctor Photo">
+            <span th:text="${doctor.name}">Doctor</span>
+        </a>
+        <a class="btn secondary" href="/doctor/profile">My Profile</a>
+        <form th:action="@{/logout}" method="post" style="margin:0;">
+            <button class="secondary" type="submit">Logout</button>
+        </form>
+    </nav>
+</header>
+<main class="wrap">
+    <div class="flash ok" th:if="${message}" th:text="${message}"></div>
+    <div class="flash err" th:if="${error}" th:text="${error}"></div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; margin-bottom:24px;">
+        <div>
+            <h1 style="margin:0;">Doctor Dashboard</h1>
+            <p class="muted" style="margin:4px 0 0;">
+                Doctor ID: <strong th:text="${doctor.publicId}"></strong>
+                <span th:if="${doctorProfile.specialization != null}"> · <span th:text="${doctorProfile.specialization}"></span></span>
+            </p>
+        </div>
+        <div class="actions">
+            <a class="btn excel" href="/doctor/export/excel">📊 Export All Patients to Excel</a>
+        </div>
+    </div>
+
+    <!-- Overview Stats Grid -->
+    <div class="grid" style="margin-bottom:28px;">
+        <div class="stat-box">
+            <div class="lbl">Total Assigned Patients</div>
+            <div class="val" th:text="${totalPatients}">0</div>
+        </div>
+        <div class="stat-box">
+            <div class="lbl">Today's Patient Updates</div>
+            <div class="val" th:text="${totalUpdatesToday}">0</div>
+        </div>
+        <div class="stat-box">
+            <div class="lbl">Following Diet Today</div>
+            <div class="val" style="color:var(--good);" th:text="${todayFollowedCount}">0</div>
+        </div>
+        <div class="stat-box">
+            <div class="lbl">Missed Diet Today</div>
+            <div class="val" style="color:var(--bad);" th:text="${todayMissedCount}">0</div>
+        </div>
+        <div class="stat-box">
+            <div class="lbl">Overall Adherence</div>
+            <div class="val" th:text="${overallAdherence + '%'}">0%</div>
+        </div>
+    </div>
+
+    <!-- Patient List Table -->
+    <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+            <h2 style="margin:0;">Assigned Patients</h2>
+            <p class="muted" style="margin:0;" th:text="${patients.size()} + ' active patients'"></p>
+        </div>
+
+        <p class="muted" th:if="${patients.empty}">No patients assigned yet. Ask patients to enter your Doctor ID (<strong><span th:text="${doctor.publicId}"></span></strong>) during registration.</p>
+
+        <div class="table-wrap" th:if="${!patients.empty}">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>Patient ID</th>
+                    <th>Patient Name</th>
+                    <th>Current Diet Plan</th>
+                    <th>Today's Status</th>
+                    <th>Today's Comment</th>
+                    <th>Date / Last Updated</th>
+                    <th>Overall Adherence</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="p : ${patients}">
+                    <td><strong th:text="${p.publicId}"></strong></td>
+                    <td>
+                        <strong th:text="${p.name}"></strong>
+                        <div class="muted" style="font-size:0.8rem;" th:text="${p.contactNumber != null ? p.contactNumber : 'No contact'}"></div>
+                    </td>
+                    <td>
+                        <span th:if="${currentPlans.get(p.id) != null}" th:text="${currentPlans.get(p.id).title}"></span>
+                        <span th:if="${currentPlans.get(p.id) == null}" class="muted">No plan assigned</span>
+                    </td>
+                    <td>
+                        <span th:if="${todayLogs.get(p.id) != null}"
+                              class="badge"
+                              th:classappend="${todayLogs.get(p.id).followed} ? 'good' : 'bad'"
+                              th:text="${todayLogs.get(p.id).followed} ? 'YES (Followed)' : 'NO (Missed)'">
+                        </span>
+                        <span th:if="${todayLogs.get(p.id) == null}" class="badge neutral">Not Updated Yet</span>
+                    </td>
+                    <td>
+                        <span th:if="${todayLogs.get(p.id) != null && todayLogs.get(p.id).comment != null}" th:text="${todayLogs.get(p.id).comment}"></span>
+                        <span th:if="${todayLogs.get(p.id) == null || todayLogs.get(p.id).comment == null}" class="muted">-</span>
+                    </td>
+                    <td>
+                        <div th:if="${todayLogs.get(p.id) != null}">
+                            <strong th:text="${todayLogs.get(p.id).logDate}"></strong>
+                            <div class="muted" style="font-size:0.8rem;" th:text="${todayLogs.get(p.id).updatedAt != null ? #temporals.format(todayLogs.get(p.id).updatedAt, 'dd MMM HH:mm') : '-'}"></div>
+                        </div>
+                        <span th:if="${todayLogs.get(p.id) == null}" class="muted">No update today</span>
+                    </td>
+                    <td>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <div class="progress" style="width:80px;"><span th:style="'width:' + ${adherence.get(p.id).percent} + '%'"></span></div>
+                            <span class="badge"
+                                  th:classappend="${adherence.get(p.id).percent >= 80} ? 'good' : (${adherence.get(p.id).percent >= 50} ? 'warn' : 'bad')"
+                                  th:text="${adherence.get(p.id).percent + '%'}"></span>
+                        </div>
+                    </td>
+                    <td>
+                        <a class="btn secondary" style="padding:6px 14px; font-size:0.85rem;" th:href="@{/doctor/patients/{id}(id=${p.id})}">View Progress & History</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card" style="margin-top:24px;" th:if="${!patients.empty}">
+        <h2>Recent Updates</h2>
+        <p class="muted">Latest diet responses submitted by assigned patients today.</p>
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>Patient</th>
+                    <th>YES / NO</th>
+                    <th>Comment</th>
+                    <th>Date</th>
+                    <th>Last Updated</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="p : ${patients}" th:if="${todayLogs.get(p.id) != null}">
+                    <td><a th:href="@{/doctor/patients/{id}(id=${p.id})}" th:text="${p.name}"></a></td>
+                    <td>
+                        <span class="badge" th:classappend="${todayLogs.get(p.id).followed} ? 'good' : 'bad'"
+                              th:text="${todayLogs.get(p.id).followed} ? 'YES' : 'NO'"></span>
+                    </td>
+                    <td th:text="${todayLogs.get(p.id).comment != null ? todayLogs.get(p.id).comment : '-'}"></td>
+                    <td th:text="${todayLogs.get(p.id).logDate}"></td>
+                    <td class="muted" th:text="${todayLogs.get(p.id).updatedAt != null ? #temporals.format(todayLogs.get(p.id).updatedAt, 'dd MMM HH:mm') : '-'}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="muted" th:if="${totalUpdatesToday == 0}">No patient has submitted today's update yet.</p>
+    </div>
+
+    <section class="card" style="margin-top:24px;" th:if="${!clinicMonthly.empty}">
+        <h2>Monthly Progress (All Assigned Patients)</h2>
+        <p class="muted">Adherence is YES days ÷ tracked days. Differences are shown in percentage points (pp), not percent growth.</p>
+        <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+            <div th:each="m : ${clinicMonthly}" class="monthly-card">
+                <div class="month-num" th:text="${m.monthLabel}">Month 1</div>
+                <div class="adh-val" th:text="${m.adherencePercent + '%'}">70%</div>
+                <div class="muted" style="font-size:0.8rem;" th:text="${m.followedDays} + ' / ' + ${m.trackedDays} + ' days followed'"></div>
+                <div th:if="${m.diffVsPrevMonth != null}" style="margin-top:6px;">
+                    <span class="diff-tag" th:classappend="${m.diffVsPrevMonth >= 0} ? 'pos' : 'neg'"
+                          th:text="${m.formatDiff(m.diffVsPrevMonth) + ' vs prev month'}"></span>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Login · DietCare</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="/">DietCare</a>
+    <nav class="nav"><a href="/register">Register</a></nav>
+</header>
+<main class="wrap">
+    <section class="card" style="max-width:480px;margin:0 auto;">
+        <h2>Login</h2>
+        <p class="muted">Use your Doctor ID or Patient ID.</p>
+        <div class="flash ok" th:if="${message}" th:text="${message}"></div>
+        <div class="flash ok" th:if="${param.logout}">You have been logged out.</div>
+        <div class="flash err" th:if="${param.error}">Invalid ID or password.</div>
+        <form th:action="@{/login}" method="post">
+            <div>
+                <label for="username">Doctor / Patient ID</label>
+                <input id="username" name="username" required placeholder="DOC1001 or PAT2001">
+            </div>
+            <div>
+                <label for="password">Password</label>
+                <input id="password" name="password" type="password" required>
+            </div>
+            <button type="submit">Sign in</button>
+        </form>
+        <p class="muted" style="margin-top:16px;">Demo doctor: <strong>DOC1001 / doctor123</strong><br>Demo patient: <strong>PAT2001 / patient123</strong></p>
+    </section>
+</main>
+</body>
+</html>
